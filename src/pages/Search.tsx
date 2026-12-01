@@ -27,6 +27,7 @@ export default function Search() {
   const [input, setInput] = useState(query);
   const [projects, setProjects] = useState<SearchProject[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [activeTag, setActiveTag] = useState<string | null>(params.get('tag'));
 
   useEffect(() => setInput(query), [query]);
@@ -56,7 +57,9 @@ export default function Search() {
       if (error) {
         console.error('Search load error:', error);
         setProjects([]);
+        setLoadError(error.message);
       } else {
+        setLoadError('');
         setProjects(
           (data ?? []).map((p: any) => ({
             id: p.id,
@@ -142,7 +145,7 @@ export default function Search() {
           Search every public BulbAI project by title, tag or description.
         </p>
 
-        <form onSubmit={submit} className="flex gap-2 mb-5">
+        <form onSubmit={submit} className="mb-5 flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -150,7 +153,7 @@ export default function Search() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Try 'portfolio', 'game', 'dashboard'..."
               className="pl-9 h-11"
-              autoFocus
+              aria-label="Search community projects by title, tag, or description"
             />
           </div>
           <Button type="submit" className="h-11 px-6">Search</Button>
@@ -159,7 +162,7 @@ export default function Search() {
         {allTags.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-8">
             {allTags.map(([tag, count]) => (
-              <button key={tag} type="button" onClick={() => toggleTag(tag)}>
+              <button key={tag} type="button" onClick={() => toggleTag(tag)} aria-pressed={activeTag === tag} aria-label={`${activeTag === tag ? 'Remove' : 'Filter by'} ${tag} tag`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                 <Badge
                   variant={activeTag === tag ? 'default' : 'secondary'}
                   className="cursor-pointer hover:opacity-80 transition-opacity"
@@ -175,9 +178,20 @@ export default function Search() {
           <div className="py-24 text-center">
             <BulbIcon className="w-10 h-10 mx-auto animate-pulse" />
           </div>
+        ) : loadError ? (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-5 py-12 text-center" role="alert">
+            <h2 className="mb-2 text-lg font-semibold text-foreground">Projects couldn’t load</h2>
+            <p className="mx-auto mb-5 max-w-xl break-words text-sm text-muted-foreground">{loadError}</p>
+            <Button variant="outline" onClick={() => window.location.reload()}>Try again</Button>
+          </div>
         ) : results.length === 0 ? (
-          <div className="py-20 text-center text-muted-foreground">
-            No projects match {query ? `"${query}"` : 'that filter'} yet.
+          <div className="rounded-xl border border-border/60 bg-card/50 px-5 py-16 text-center">
+            <SearchIcon className="mx-auto mb-4 h-10 w-10 text-muted-foreground" aria-hidden="true" />
+            <h2 className="mb-2 text-lg font-semibold text-foreground">No projects found</h2>
+            <p className="mb-5 text-muted-foreground">
+              {projects.length === 0 ? 'No public projects have been shared yet.' : `Nothing matches ${query ? `"${query}"` : 'that filter'} yet.`}
+            </p>
+            {(query || activeTag) && <Button variant="outline" onClick={() => { setInput(''); setActiveTag(null); setParams({}); }}>Clear search and filters</Button>}
           </div>
         ) : (
           <>
@@ -188,7 +202,7 @@ export default function Search() {
               {results.map((p) => (
                 <article
                   key={p.id}
-                  className="rounded-xl border border-border bg-card/60 p-4 hover:border-primary/50 transition-colors animate-fade-in"
+                  className="rounded-xl border border-border/60 bg-card/60 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 animate-fade-in"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

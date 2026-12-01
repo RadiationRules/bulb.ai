@@ -1,267 +1,217 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { BulbIcon } from "./BulbIcon";
 import { AuthModal } from "./AuthModal";
 import { SettingsModal } from "./SettingsModal";
 import { ProfileModal } from "./ProfileModal";
-import { WorkspaceSettings } from "./WorkspaceSettings";
-import { ApiConfigModal } from "./ApiConfigModal";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { LogOut, User as UserIcon, Menu, X, Settings, Brain, MessageCircle, Folder, Key } from "lucide-react";
+import { toast } from "sonner";
+import {
+  LogOut,
+  User as UserIcon,
+  Menu,
+  X,
+  Settings,
+  Brain,
+  MessageCircle,
+  Search,
+} from "lucide-react";
 
 export const Navigation = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
-  const [showWorkspace, setShowWorkspace] = useState(false);
-  const [showApiConfig, setShowApiConfig] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isOpen]);
 
   const handleLogout = async () => {
     try {
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setIsOpen(false);
+      navigate("/");
+      toast.success("Signed out");
     } catch (error) {
-      console.error("Logout error:", error);
+      toast.error(error instanceof Error ? error.message : "Could not sign out. Please try again.");
     }
   };
 
   const handleOpenChat = () => {
-    if (user) {
-      navigate('/chat');
-    } else {
-      setShowAuthModal(true);
-    }
+    setIsOpen(false);
+    if (user) navigate("/chat");
+    else setShowAuthModal(true);
   };
 
   const handleGetStarted = () => {
-    if (user) {
-      navigate('/chat');
-    } else {
-      setShowAuthModal(true);
-    }
+    setIsOpen(false);
+    if (user) navigate("/chat");
+    else setShowAuthModal(true);
   };
 
+  const handleOpenSettings = () => {
+    setIsOpen(false);
+    if (user) setShowSettings(true);
+    else setShowAuthModal(true);
+  };
+
+  const featureLinkClass =
+    "inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
   return (
-    <nav className="fixed top-0 w-full z-50 bg-background/95 backdrop-blur-lg border-b border-border/50 shadow-lg">
-      <div className="container mx-auto px-4 py-4">
-        <div className="relative flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+    <nav aria-label="Main navigation" className="fixed top-0 w-full z-50 bg-background/95 backdrop-blur-lg border-b border-border/50 shadow-lg">
+      <div className="container mx-auto px-4 py-3">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <Link
+            to="/"
+            aria-label="BulbAI home"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
             <BulbIcon className="w-8 h-8" animated />
-            <span className="text-2xl font-bold bg-gradient-to-r from-tech-blue to-bulb-glow bg-clip-text text-transparent">
+            <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-tech-blue to-bulb-glow bg-clip-text text-transparent">
               BulbAI
             </span>
-          </div>
-          
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-6 absolute left-1/2 -translate-x-1/2">
-            <a href="#features" className="text-muted-foreground hover:text-foreground transition-colors flex items-center space-x-1">
-              <Brain className="h-4 w-4" />
+          </Link>
+
+          <div className="hidden lg:flex items-center gap-1">
+            <Link to="/#features" className={featureLinkClass}>
+              <Brain className="h-4 w-4" aria-hidden="true" />
               <span>Features</span>
-            </a>
-            <Button
-              size="sm"
-              onClick={handleOpenChat}
-              className="tech-gradient hover:opacity-90 transition-opacity"
+            </Link>
+            <Link
+              to="/search"
+              className={featureLinkClass}
+              aria-current={location.pathname === "/search" ? "page" : undefined}
             >
-              <MessageCircle className="h-4 w-4 mr-1" />
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span>Community</span>
+            </Link>
+            <Button size="sm" onClick={handleOpenChat} className="tech-gradient hover:opacity-90 transition-opacity">
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
               AI Chat
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowSettings(true)}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <Settings className="h-4 w-4 mr-1" />
+            <Button variant="ghost" size="sm" onClick={handleOpenSettings} className="text-muted-foreground hover:text-foreground">
+              <Settings className="h-4 w-4" aria-hidden="true" />
               Settings
             </Button>
           </div>
 
-          
-          {/* Desktop Auth Section */}
-          <div className="hidden md:flex items-center space-x-2">
+          <div className="hidden lg:flex items-center gap-2">
             {user ? (
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-muted-foreground hidden lg:inline">{profile?.display_name || user.email}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowProfile(true)}
-                  className="hover:bg-tech-blue/20"
-                  title="Profile"
-                >
-                  <UserIcon className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowWorkspace(true)}
-                  className="hover:bg-tech-purple/20"
-                  title="Workspace"
-                >
-                  <Folder className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowApiConfig(true)}
-                  className="hover:bg-bulb-glow/20"
-                  title="API Config"
-                >
-                  <Key className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowSettings(true)}
-                  className="hover:bg-tech-blue/20"
-                  title="Settings"
-                >
-                  <Settings className="h-4 w-4" />
+              <>
+                <span className="max-w-40 truncate text-sm text-muted-foreground hidden xl:inline">
+                  {profile?.display_name || user.email}
+                </span>
+                <Button variant="ghost" size="sm" onClick={() => setShowProfile(true)} className="hover:bg-tech-blue/20">
+                  <UserIcon className="h-4 w-4" aria-hidden="true" />
+                  Profile
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleLogout}
                   className="hover:bg-destructive/20 text-destructive"
-                  title="Logout"
+                  aria-label="Sign out"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Sign out
                 </Button>
-              </div>
+              </>
             ) : (
               <>
-                  <Button 
-                    variant="outline" 
-                    onClick={() => setShowAuthModal(true)}
-                    className="border-border hover:bg-secondary/50 hover:border-tech-blue transition-all"
-                  >
-                    Sign In
-                  </Button>
-                  <Button 
-                    onClick={handleGetStarted}
-                    className="tech-gradient hover:opacity-90 transition-opacity"
-                  >
-                    Get Started Free
-                  </Button>
+                <Button variant="outline" onClick={() => setShowAuthModal(true)} className="border-border hover:bg-secondary/50 hover:border-tech-blue">
+                  Sign In
+                </Button>
+                <Button onClick={handleGetStarted} className="tech-gradient hover:opacity-90 transition-opacity">
+                  Get Started Free
+                </Button>
               </>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsOpen(!isOpen)}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsOpen((open) => !open)}
+            className="min-h-11 min-w-11 text-muted-foreground hover:text-foreground lg:hidden"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
+          >
+            {isOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </Button>
         </div>
 
-        {/* Mobile Menu */}
         {isOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-border/50">
-            <div className="px-2 pt-4 pb-3 space-y-2">
-              <a href="#features" className="flex items-center space-x-2 px-3 py-2 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-secondary/50">
-                <Brain className="h-4 w-4" />
-                <span>Features</span>
-              </a>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => { setIsOpen(false); handleOpenChat(); }}
-                className="w-full justify-start text-muted-foreground hover:text-foreground px-3 py-2"
-              >
-                <MessageCircle className="h-4 w-4 mr-2" />
+          <div id="mobile-navigation" className="lg:hidden mt-3 border-t border-border/50 pt-3 animate-fade-in">
+            <div className="space-y-1">
+              <Link to="/#features" className={`${featureLinkClass} flex w-full`}>
+                <Brain className="h-4 w-4" aria-hidden="true" />
+                Features
+              </Link>
+              <Link to="/search" className={`${featureLinkClass} flex w-full`}>
+                <Search className="h-4 w-4" aria-hidden="true" />
+                Community Search
+              </Link>
+              <Button variant="ghost" onClick={handleOpenChat} className="min-h-11 w-full justify-start text-muted-foreground hover:text-foreground">
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 AI Chat
               </Button>
-              <Button
-                variant="ghost"
-                size="sm" 
-                onClick={() => setShowSettings(true)}
-                className="w-full justify-start text-muted-foreground hover:text-foreground px-3 py-2"
-              >
-                <Settings className="h-4 w-4 mr-2" />
+              <Button variant="ghost" onClick={handleOpenSettings} className="min-h-11 w-full justify-start text-muted-foreground hover:text-foreground">
+                <Settings className="h-4 w-4" aria-hidden="true" />
                 Settings
               </Button>
-              
-              {/* Mobile Auth Section */}
-              <div className="pt-2 border-t border-border/50 mt-2">
+
+              <div className="pt-3 border-t border-border/50 mt-3 space-y-2">
                 {user ? (
-                  <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground mb-4 px-3">
+                  <>
+                    <p className="px-3 pb-2 text-sm text-muted-foreground break-words">
                       Signed in as {profile?.display_name || user.email}
-                    </div>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => setShowProfile(true)}
-                    >
-                      <UserIcon className="h-4 w-4 mr-2" />
+                    </p>
+                    <Button variant="outline" className="min-h-11 w-full justify-start" onClick={() => { setIsOpen(false); setShowProfile(true); }}>
+                      <UserIcon className="h-4 w-4" aria-hidden="true" />
                       Profile
                     </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => setShowWorkspace(true)}
-                    >
-                      <Folder className="h-4 w-4 mr-2" />
-                      Workspace
+                    <Button variant="outline" onClick={handleLogout} className="min-h-11 w-full justify-start text-destructive">
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      Sign out
                     </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => setShowApiConfig(true)}
-                    >
-                      <Key className="h-4 w-4 mr-2" />
-                      API Config
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={handleLogout}
-                      className="w-full justify-start border-border hover:bg-secondary/50 hover:border-tech-blue transition-all"
-                    >
-                      <LogOut className="h-4 w-4 mr-2" />
-                      Logout
-                    </Button>
-                  </div>
+                  </>
                 ) : (
-                  <div className="space-y-2">
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setShowAuthModal(true)}
-                      className="w-full border-border hover:bg-secondary/50 hover:border-tech-blue transition-all"
-                    >
+                  <>
+                    <Button variant="outline" onClick={() => { setIsOpen(false); setShowAuthModal(true); }} className="min-h-11 w-full">
                       Sign In
                     </Button>
-                    <Button 
-                      onClick={handleGetStarted}
-                      className="w-full tech-gradient hover:opacity-90 transition-opacity"
-                    >
+                    <Button onClick={handleGetStarted} className="min-h-11 w-full tech-gradient">
                       Get Started Free
                     </Button>
-                  </div>
+                  </>
                 )}
               </div>
             </div>
           </div>
         )}
       </div>
-      
+
       <AuthModal open={showAuthModal} onOpenChange={setShowAuthModal} />
       <SettingsModal open={showSettings} onOpenChange={setShowSettings} />
       <ProfileModal open={showProfile} onOpenChange={setShowProfile} />
-      <WorkspaceSettings open={showWorkspace} onOpenChange={setShowWorkspace} />
-      <ApiConfigModal open={showApiConfig} onOpenChange={setShowApiConfig} />
     </nav>
   );
 };

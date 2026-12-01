@@ -51,7 +51,9 @@ export const AiActivityIndicator = ({ stage, detail, currentFile, tokenSpeed, cl
   if (collapsed && !isDone) {
     return (
       <button
+        type="button"
         onClick={handleToggle}
+        aria-label="Expand AI activity details"
         className={cn(
           "flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/50 bg-card/80 backdrop-blur-sm",
           "hover:bg-card transition-all duration-300 animate-fade-in cursor-pointer group",
@@ -84,7 +86,7 @@ export const AiActivityIndicator = ({ stage, detail, currentFile, tokenSpeed, cl
     <div className={cn("flex gap-3 animate-fade-in transition-all duration-300", className)}>
       {/* Avatar with pulse */}
       <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-primary/20 relative">
-        <Bot className="w-4 h-4 text-white" />
+        <Bot className="w-4 h-4 text-primary-foreground" />
         {!isDone && (
           <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse border-2 border-background" />
         )}
@@ -112,7 +114,7 @@ export const AiActivityIndicator = ({ stage, detail, currentFile, tokenSpeed, cl
                     "flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide transition-all duration-500",
                     isActive && `${s.color} bg-current/10 ring-1 ring-current/30 shadow-md ${s.glow}`,
                     isPast && !isActive && 'text-primary bg-primary/5',
-                    !isPast && !isActive && 'text-muted-foreground/40'
+                    !isPast && !isActive && 'text-muted-foreground'
                   )}>
                     {isActive ? (
                       <Loader2 className={cn("w-2.5 h-2.5 animate-spin", s.color)} />
@@ -143,7 +145,8 @@ export const AiActivityIndicator = ({ stage, detail, currentFile, tokenSpeed, cl
             <button
               onClick={handleToggle}
               className="p-1 rounded-md hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
-              title="Collapse"
+              title="Collapse activity details"
+              aria-label="Collapse AI activity details"
             >
               <ChevronUp className="w-3.5 h-3.5" />
             </button>

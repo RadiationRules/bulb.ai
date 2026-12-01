@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Navigation } from "@/components/Navigation";
 import { BulbIcon } from "@/components/BulbIcon";
 import { FeatureCard } from "@/components/FeatureCard";
 import { ChatInterface } from "@/components/ChatInterface";
 import { useAuth } from "@/hooks/useAuth";
-
-import { Code, Lightbulb, Hammer, Zap, Brain, Rocket, MessageCircle } from "lucide-react";
+import { Code, Lightbulb, Hammer, Zap, Brain, Rocket, MessageCircle, Search } from "lucide-react";
 import heroImage from "@/assets/hero-bulbai.jpg";
 
 const Index = () => {
@@ -16,13 +15,7 @@ const Index = () => {
   const [showChat, setShowChat] = useState(false);
   const [isChatFullscreen, setIsChatFullscreen] = useState(false);
 
-  const handleGetStarted = () => {
-    if (user) {
-      navigate('/dashboard');
-    } else {
-      navigate('/auth');
-    }
-  };
+  const handleGetStarted = () => navigate(user ? "/dashboard" : "/auth");
 
   const handleWatchDemo = () => {
     setShowChat(true);
@@ -39,181 +32,150 @@ const Index = () => {
       setShowChat(true);
       setIsChatFullscreen(true);
     } else {
-      setIsChatFullscreen(!isChatFullscreen);
+      setIsChatFullscreen((fullscreen) => !fullscreen);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Animated Grid Background */}
-      <div className="fixed inset-0 z-0">
+    <div className="min-h-dvh overflow-hidden bg-background">
+      <div className="fixed inset-0 z-0" aria-hidden="true">
         <div className="absolute inset-0 bg-gradient-to-br from-background via-background/95 to-background/90" />
         <div className="grid-background" />
       </div>
 
       <div className="relative z-10">
         <Navigation />
-      
-      {/* Hero Section */}
-      <section className="relative pt-24 pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-background to-background/50" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="flex flex-col lg:flex-row items-center gap-12">
-            <div className="flex-1 text-center lg:text-left">
-              <div className="flex items-center justify-center lg:justify-start mb-6 opacity-0 animate-fade-in-left">
-                <BulbIcon className="w-16 h-16 mr-4 animate-scale-in" animated />
-                <h1 className="text-5xl lg:text-7xl font-bold animate-fade-in-right">
-                  <span className="bg-gradient-to-r from-tech-blue via-tech-purple to-bulb-glow bg-clip-text text-transparent">
-                    BulbAI
-                  </span>
-                </h1>
+
+        <main>
+          <section className="relative overflow-hidden pb-14 pt-28 sm:pb-20 sm:pt-32" aria-labelledby="hero-title">
+            <div className="absolute inset-0 bg-gradient-to-br from-background to-background/50" aria-hidden="true" />
+            <div className="container relative z-10 mx-auto px-4 sm:px-6">
+              <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-12">
+                <div className="w-full flex-1 text-center lg:text-left">
+                  <div className="mb-5 flex items-center justify-center gap-3 opacity-0 animate-fade-in-left lg:justify-start">
+                    <BulbIcon className="h-12 w-12 animate-scale-in sm:h-16 sm:w-16" animated />
+                    <p className="bg-gradient-to-r from-tech-blue via-tech-purple to-bulb-glow bg-clip-text text-4xl font-bold text-transparent sm:text-5xl lg:text-7xl">
+                      BulbAI
+                    </p>
+                  </div>
+
+                  <h1 id="hero-title" className="mb-5 break-words text-3xl font-bold leading-tight text-foreground opacity-0 animate-fade-in-up animation-delay-200 sm:text-4xl lg:text-5xl">
+                    Your Complete Development Platform
+                  </h1>
+
+                  <p className="mx-auto mb-7 max-w-2xl break-words text-base leading-relaxed text-muted-foreground opacity-0 animate-fade-in-up animation-delay-400 sm:text-xl lg:mx-0">
+                    Build, collaborate, and deploy projects with AI assistance. Join developers creating amazing applications with BulbAI.
+                  </p>
+
+                  <div className="flex w-full flex-col justify-center gap-3 opacity-0 animate-fade-in-up animation-delay-600 sm:flex-row sm:gap-4 lg:justify-start">
+                    <Button size="lg" onClick={handleGetStarted} className="tech-gradient button-hover-glow min-h-12 w-full px-6 text-base shadow-lg sm:w-auto sm:px-8 sm:text-lg">
+                      <Zap className="h-5 w-5" aria-hidden="true" />
+                      {user ? "Open Dashboard" : "Get Started Free"}
+                    </Button>
+                    <Button variant="outline" size="lg" onClick={handleWatchDemo} className="min-h-12 w-full px-6 text-base sm:w-auto sm:px-8 sm:text-lg">
+                      <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                      Try AI Assistant
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="w-full flex-1 opacity-0 animate-fade-in-right animation-delay-400">
+                  <img
+                    src={heroImage}
+                    alt="A glowing BulbAI workspace with code and deployment tools"
+                    className="mx-auto w-full max-w-2xl rounded-2xl shadow-2xl transition-transform duration-500 sm:hover:scale-[1.02]"
+                  />
+                </div>
               </div>
-              
-              <h2 className="text-3xl lg:text-5xl font-bold mb-6 text-foreground leading-tight opacity-0 animate-fade-in-up animation-delay-200">
-                Your Complete Development Platform
+            </div>
+          </section>
+
+          <section id="features" className="relative scroll-mt-24 py-16 sm:py-20" aria-labelledby="features-title">
+            <div className="container mx-auto px-4 sm:px-6">
+              <div className="mb-10 text-center sm:mb-14">
+                <h2 id="features-title" className="mb-4 break-words text-3xl font-bold text-foreground sm:text-4xl lg:text-5xl">
+                  Everything You Need to Build
+                </h2>
+                <p className="mx-auto max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-xl">
+                  From idea to deployment — BulbAI provides all the tools for modern development.
+                </p>
+              </div>
+
+              <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                <FeatureCard
+                  icon={Code}
+                  title="AI-Powered Workspace"
+                  description="Code with intelligent assistance. Get real-time suggestions, debugging help, and architecture guidance from our AI copilot."
+                />
+                <FeatureCard
+                  icon={Brain}
+                  title="Project Management"
+                  description="Organize your projects, collaborate with others, and track your progress. Public and private projects supported."
+                />
+                <FeatureCard
+                  icon={Rocket}
+                  title="Instant Deployment"
+                  description="Deploy your projects instantly with our integrated hosting. Share your work with the world in just one click."
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                {[
+                  { icon: Lightbulb, title: "Smart Insights", description: "AI-powered code analysis and optimization", color: "text-bulb-glow" },
+                  { icon: Hammer, title: "Full-Stack Support", description: "Frontend, backend, and database tools", color: "text-tech-blue" },
+                  { icon: Zap, title: "Lightning Fast", description: "Instant responses and real-time collaboration", color: "text-tech-purple" },
+                ].map(({ icon: Icon, title, description, color }) => (
+                  <article key={title} className="flex items-start gap-4 rounded-xl border border-border/60 bg-gradient-to-br from-card to-card/80 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 sm:p-6">
+                    <Icon className={`h-8 w-8 shrink-0 ${color}`} aria-hidden="true" />
+                    <div className="min-w-0">
+                      <h3 className="mb-1 break-words font-semibold text-foreground">{title}</h3>
+                      <p className="break-words text-sm leading-relaxed text-muted-foreground">{description}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section id="cta-section" className="relative py-16 sm:py-20" aria-labelledby="cta-title">
+            <div className="absolute inset-0 bg-gradient-to-r from-tech-blue/10 via-tech-purple/10 to-bulb-glow/10" aria-hidden="true" />
+            <div className="container relative z-10 mx-auto px-4 text-center sm:px-6">
+              <BulbIcon className="mx-auto mb-6 h-16 w-16 sm:h-20 sm:w-20" animated />
+              <h2 id="cta-title" className="mb-4 break-words text-3xl font-bold text-foreground sm:text-4xl lg:text-5xl">
+                Ready to Start Building?
               </h2>
-              
-              <p className="text-xl text-muted-foreground mb-8 leading-relaxed max-w-2xl opacity-0 animate-fade-in-up animation-delay-400">
-                Build, collaborate, and deploy projects with AI assistance. Join thousands of developers creating amazing applications.
+              <p className="mx-auto mb-7 max-w-2xl text-base text-muted-foreground sm:text-xl">
+                {user ? "Welcome back! Continue working on your projects." : "Join developers building the future with BulbAI."}
               </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start opacity-0 animate-fade-in-up animation-delay-600">
-                <Button 
-                  size="lg" 
-                  onClick={handleGetStarted}
-                  className="tech-gradient button-hover-glow text-lg px-8 py-6 shadow-lg"
-                >
-                  <Zap className="mr-2 h-5 w-5" />
-                  {user ? "Open Dashboard" : "Get Started Free"}
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="lg"
-                  onClick={handleWatchDemo}
-                  className="text-lg px-8 py-6"
-                >
-                  <MessageCircle className="mr-2 h-5 w-5" />
-                  Try AI Assistant
-                </Button>
-              </div>
+              <Button size="lg" onClick={handleGetStarted} className="tech-gradient min-h-12 w-full px-8 text-base shadow-lg transition-all duration-300 hover:scale-[1.02] hover:opacity-90 sm:w-auto sm:px-12 sm:text-lg">
+                {user ? "Continue Building" : "Start Your Journey"}
+              </Button>
             </div>
-            
-            <div className="flex-1 relative opacity-0 animate-fade-in-right animation-delay-400">
-              <img 
-                src={heroImage}
-                alt="BulbAI Development Platform"
-                className="rounded-2xl shadow-2xl w-full max-w-2xl mx-auto hover:scale-105 transition-transform duration-500"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        </main>
 
-      {/* Features Section */}
-      <section id="features" className="py-20 relative">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-foreground">
-              Everything You Need to Build
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              From idea to deployment - BulbAI provides all the tools for modern development
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
-            <FeatureCard
-              icon={Code}
-              title="AI-Powered Workspace"
-              description="Code with intelligent assistance. Get real-time suggestions, debugging help, and architecture guidance from our AI copilot."
-            />
-            <FeatureCard
-              icon={Brain}
-              title="Project Management"
-              description="Organize your projects, collaborate with others, and track your progress. Public and private projects supported."
-            />
-            <FeatureCard
-              icon={Rocket}
-              title="Instant Deployment"
-              description="Deploy your projects instantly with our integrated hosting. Share your work with the world in just one click."
-            />
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="flex items-center p-6 rounded-xl bg-gradient-to-br from-card to-card/80 border border-border/50">
-              <Lightbulb className="h-8 w-8 text-bulb-glow mr-4" />
-              <div>
-                <h4 className="font-semibold text-foreground mb-1">Smart Insights</h4>
-                <p className="text-sm text-muted-foreground">AI-powered code analysis and optimization</p>
-              </div>
-            </div>
-            <div className="flex items-center p-6 rounded-xl bg-gradient-to-br from-card to-card/80 border border-border/50">
-              <Hammer className="h-8 w-8 text-tech-blue mr-4" />
-              <div>
-                <h4 className="font-semibold text-foreground mb-1">Full-Stack Support</h4>
-                <p className="text-sm text-muted-foreground">Frontend, backend, and database tools</p>
-              </div>
-            </div>
-            <div className="flex items-center p-6 rounded-xl bg-gradient-to-br from-card to-card/80 border border-border/50">
-              <Zap className="h-8 w-8 text-tech-purple mr-4" />
-              <div>
-                <h4 className="font-semibold text-foreground mb-1">Lightning Fast</h4>
-                <p className="text-sm text-muted-foreground">Instant responses and real-time collaboration</p>
-              </div>
+        <footer className="border-t border-border/50 py-10">
+          <div className="container mx-auto px-4 sm:px-6">
+            <div className="flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
+              <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="BulbAI home">
+                <BulbIcon className="h-8 w-8" />
+                <span className="bg-gradient-to-r from-tech-blue to-bulb-glow bg-clip-text text-2xl font-bold text-transparent">BulbAI</span>
+              </Link>
+              <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm">
+                <Link to="/#features" className="rounded-sm py-2 text-muted-foreground transition-colors hover:text-foreground">Features</Link>
+                <Link to="/search" className="inline-flex items-center gap-1 rounded-sm py-2 text-muted-foreground transition-colors hover:text-foreground">
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />Community
+                </Link>
+                <button type="button" onClick={handleWatchDemo} className="rounded-sm py-2 text-muted-foreground transition-colors hover:text-foreground">AI Assistant</button>
+              </nav>
+              <p className="text-sm text-muted-foreground">&copy; 2026 BulbAI. Building the future of development.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section id="cta-section" className="py-20 relative">
-        <div className="absolute inset-0 bg-gradient-to-r from-tech-blue/10 via-tech-purple/10 to-bulb-glow/10" />
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <BulbIcon className="w-20 h-20 mx-auto mb-8" animated />
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-foreground">
-            Ready to Start Building?
-          </h2>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            {user 
-              ? "Welcome back! Continue working on your projects."
-              : "Join thousands of developers building the future with BulbAI"
-            }
-          </p>
-          <Button 
-            size="lg" 
-            onClick={handleGetStarted}
-            className="tech-gradient hover:opacity-90 transition-all duration-300 hover:scale-105 text-lg px-12 py-6 shadow-lg hover:shadow-xl"
-          >
-            {user ? "Continue Building" : "Start Your Journey"}
-          </Button>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-border/50 py-12">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="flex items-center space-x-3 mb-4 md:mb-0">
-              <BulbIcon className="w-8 h-8" />
-              <span className="text-2xl font-bold bg-gradient-to-r from-tech-blue to-bulb-glow bg-clip-text text-transparent">
-                BulbAI
-              </span>
-            </div>
-            <div className="text-center text-muted-foreground">
-              <p>&copy; 2026 BulbAI. Building the future of development.</p>
-            </div>
-          </div>
-        </div>
-      </footer>
+        </footer>
       </div>
 
-      {/* Chat Interface */}
       {showChat && (
-        <ChatInterface
-          isFullscreen={isChatFullscreen}
-          onToggleFullscreen={handleToggleFullscreen}
-          onClose={handleChatClose}
-        />
+        <ChatInterface isFullscreen={isChatFullscreen} onToggleFullscreen={handleToggleFullscreen} onClose={handleChatClose} />
       )}
     </div>
   );

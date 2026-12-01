@@ -86,7 +86,7 @@ export default function Project() {
       }
     } catch (error) {
       console.error('Error loading project:', error);
-      navigate('/dashboard');
+      setProject(null);
     } finally {
       setLoading(false);
     }
@@ -98,8 +98,19 @@ export default function Project() {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Project not found</p>
+      <div className="min-h-dvh bg-background">
+        <Navigation />
+        <main className="container mx-auto flex min-h-dvh items-center justify-center px-4 pb-12 pt-28">
+          <Card className="w-full max-w-md p-6 text-center">
+            <Code className="mx-auto mb-4 h-10 w-10 text-muted-foreground" aria-hidden="true" />
+            <h1 className="mb-2 text-2xl font-bold">Project unavailable</h1>
+            <p className="mb-6 text-muted-foreground">This project may be private, deleted, or the link may be incorrect.</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <Button onClick={() => navigate('/search')}>Explore public projects</Button>
+              <Button variant="outline" onClick={() => navigate('/')}>Return home</Button>
+            </div>
+          </Card>
+        </main>
       </div>
     );
   }
@@ -108,7 +119,7 @@ export default function Project() {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <Navigation />
       
-      <div className="container mx-auto px-4 py-8 pt-24">
+      <main className="container mx-auto px-4 py-8 pt-24">
         {/* Project Header */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
           <div className="flex items-center gap-4">
@@ -215,7 +226,7 @@ export default function Project() {
             </CardContent>
           </Card>
         )}
-      </div>
+      </main>
     </div>
   );
 }

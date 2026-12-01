@@ -19,7 +19,6 @@ import {
   Code2, 
   GitFork,
   Search,
-  Filter,
   Settings
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -264,8 +263,10 @@ if (actionBtn) {
         }
       ];
 
-      await supabase.from('project_files').insert(defaultFiles);
-      
+      const { error: filesError } = await supabase.from('project_files').insert(defaultFiles);
+      if (filesError) throw filesError;
+
+      toast({ title: 'Project created', description: 'Your new workspace is ready.', duration: 1500 });
       navigate(`/workspace/${newProject.id}`);
     } catch (error) {
       console.error('Error creating project:', error);
@@ -288,29 +289,41 @@ if (actionBtn) {
 
     try {
       if (isStarred) {
-        await supabase
+        const { error } = await supabase
           .from('project_stars')
           .delete()
           .eq('project_id', projectId)
           .eq('user_id', profile.id);
+        if (error) throw error;
       } else {
-        await supabase
+        const { error } = await supabase
           .from('project_stars')
           .insert({
             project_id: projectId,
             user_id: profile.id
           });
+        if (error) throw error;
       }
-      
-      // Refresh data after toggle
+
+      toast({ title: isStarred ? 'Removed from starred' : 'Added to starred', duration: 1500 });
       fetchProjects();
       fetchStarredProjects();
     } catch (error) {
       console.error('Error toggling star:', error);
+      toast({ title: 'Could not update star', description: 'Please try again.', variant: 'destructive' });
     }
   };
 
   const [settingsProject, setSettingsProject] = useState<Project | null>(null);
+
+  const filteredMyProjects = myProjects.filter(project =>
+    project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    project.description?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+  const filteredStarredProjects = starredProjects.filter(project =>
+    project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    project.description?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const ProjectCard = ({ project, showOwner = true }: { project: Project; showOwner?: boolean }) => {
     const isStarred = starredProjects.some(p => p.id === project.id);
@@ -318,9 +331,11 @@ if (actionBtn) {
     return (
       <Card className="hover:shadow-lg transition-all duration-300 cursor-pointer group overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:-translate-y-1">
         {/* Preview Image */}
-        <div 
-          className="aspect-video bg-gradient-to-br from-tech-blue/20 via-tech-purple/10 to-bulb-glow/20 relative overflow-hidden flex items-center justify-center"
+        <button
+          type="button"
+          className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-gradient-to-br from-tech-blue/20 via-tech-purple/10 to-bulb-glow/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           onClick={() => openProject(project.id)}
+          aria-label={`Open ${project.title}`}
         >
           {project.preview_image ? (
             <img
@@ -338,19 +353,19 @@ if (actionBtn) {
               </div>
             </>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-        </div>
-        
-        <CardHeader className="pb-3">
+          <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+        </button>
+
+        <CardHeader className="p-5 pb-3">
           <div className="flex items-start justify-between">
-            <div className="flex-1" onClick={() => openProject(project.id)}>
-              <CardTitle className="text-lg group-hover:text-primary transition-colors line-clamp-1">
+            <button type="button" className="min-w-0 flex-1 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => openProject(project.id)} aria-label={`Open ${project.title} workspace`}>
+              <CardTitle className="break-words text-lg transition-colors group-hover:text-primary">
                 {project.title}
               </CardTitle>
-              <CardDescription className="mt-1 line-clamp-2">
+              <CardDescription className="mt-1 line-clamp-2 break-words">
                 {project.description || 'No description'}
               </CardDescription>
-            </div>
+            </button>
             <div className="flex items-center gap-2 ml-4">
               <Button
                 variant="ghost"
@@ -359,16 +374,19 @@ if (actionBtn) {
                   e.stopPropagation();
                   toggleStar(project.id, isStarred);
                 }}
-                className="h-8 px-2"
+                className="min-h-11 min-w-11 px-2 sm:min-h-9"
+                aria-label={isStarred ? `Remove ${project.title} from starred projects` : `Star ${project.title}`}
+                aria-pressed={isStarred}
               >
-                <Star className={`w-4 h-4 ${isStarred ? 'fill-yellow-400 text-yellow-400' : ''}`} />
+                <Star className={`w-4 h-4 ${isStarred ? 'fill-bulb-glow text-bulb-glow' : ''}`} />
                 <span className="ml-1 text-xs">{project.stars_count || 0}</span>
               </Button>
               {!showOwner && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
+                  className="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
+                  aria-label={`Open settings for ${project.title}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setSettingsProject(project);
@@ -380,12 +398,12 @@ if (actionBtn) {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="pt-0">
+        <CardContent className="p-5 pt-0">
           {/* Visibility Badge */}
           <div className="flex items-center justify-between mb-3">
             <Badge 
               variant={project.visibility === 'public' ? 'default' : 'secondary'}
-              className={project.visibility === 'public' ? 'bg-green-500/20 text-green-600 border-green-500/30' : ''}
+              className={project.visibility === 'public' ? 'border-success/30 bg-success/15 text-success' : ''}
             >
               {project.visibility === 'public' ? <Globe className="w-3 h-3 mr-1" /> : <Lock className="w-3 h-3 mr-1" />}
               {project.visibility}
@@ -436,9 +454,9 @@ if (actionBtn) {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p>Loading...</p>
+        <div className="text-center" role="status">
+          <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto mb-4" aria-hidden="true"></div>
+          <p>Loading your projects…</p>
         </div>
       </div>
     );
@@ -477,20 +495,18 @@ if (actionBtn) {
               <TabsTrigger value="starred" className="sm:hidden">★ ({starredProjects.length})</TabsTrigger>
             </TabsList>
               
-              <div className="flex items-center gap-2 w-full sm:w-auto">
-                <div className="relative flex-1 sm:flex-none">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              {activeTab !== 'explore' && (
+                <div className="relative w-full sm:w-80">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" aria-hidden="true" />
                   <Input
-                    placeholder="Search projects..."
+                    placeholder={`Search ${activeTab === 'starred' ? 'starred' : 'your'} projects...`}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 w-full sm:w-80"
+                    className="pl-10 w-full"
+                    aria-label={`Search ${activeTab === 'starred' ? 'starred' : 'your'} projects`}
                   />
                 </div>
-                <Button variant="outline" size="icon">
-                  <Filter className="w-4 h-4" />
-                </Button>
-              </div>
+              )}
             </div>
 
             <TabsContent value="explore" className="space-y-6">
@@ -499,42 +515,49 @@ if (actionBtn) {
 
             <TabsContent value="myprojects" className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {myProjects.filter(project => 
-                  project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                  project.description?.toLowerCase().includes(searchQuery.toLowerCase())
-                ).map((project) => (
+                {filteredMyProjects.map((project) => (
                   <ProjectCard key={project.id} project={project} showOwner={false} />
                 ))}
               </div>
               
-              {myProjects.length === 0 && (
+              {myProjects.length === 0 ? (
                 <div className="text-center py-12">
                   <Code2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-medium mb-2">No projects yet</h3>
+                  <h2 className="text-lg font-medium mb-2">No projects yet</h2>
                   <p className="text-muted-foreground mb-4">Start building your first project with BulbAI</p>
                   <Button onClick={createNewProject}>
                     <Plus className="w-4 h-4 mr-2" />
                     Create Your First Project
                   </Button>
                 </div>
+              ) : filteredMyProjects.length === 0 && (
+                <div className="rounded-xl border border-border/60 bg-card/50 py-12 text-center">
+                  <Search className="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
+                  <h2 className="mb-2 text-lg font-medium">No matching projects</h2>
+                  <p className="mb-4 text-muted-foreground">Try a different title or description.</p>
+                  <Button variant="outline" onClick={() => setSearchQuery('')}>Clear search</Button>
+                </div>
               )}
             </TabsContent>
 
             <TabsContent value="starred" className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {starredProjects.filter(project => 
-                  project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                  project.description?.toLowerCase().includes(searchQuery.toLowerCase())
-                ).map((project) => (
+                {filteredStarredProjects.map((project) => (
                   <ProjectCard key={project.id} project={project} />
                 ))}
               </div>
               
-              {starredProjects.length === 0 && (
+              {starredProjects.length === 0 ? (
                 <div className="text-center py-12">
                   <Star className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-medium mb-2">No starred projects</h3>
+                  <h2 className="text-lg font-medium mb-2">No starred projects</h2>
                   <p className="text-muted-foreground">Star projects you find interesting to keep track of them</p>
+                </div>
+              ) : filteredStarredProjects.length === 0 && (
+                <div className="rounded-xl border border-border/60 bg-card/50 py-12 text-center">
+                  <Search className="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
+                  <h2 className="mb-2 text-lg font-medium">No matching starred projects</h2>
+                  <Button variant="outline" onClick={() => setSearchQuery('')}>Clear search</Button>
                 </div>
               )}
             </TabsContent>

@@ -10,37 +10,28 @@ interface FeatureCardProps {
   className?: string;
 }
 
-export const FeatureCard = ({ 
-  title, 
-  description, 
-  icon: Icon, 
-  className 
-}: FeatureCardProps) => {
+export const FeatureCard = ({ title, description, icon: Icon, className }: FeatureCardProps) => {
   return (
-    <Card className={cn(
-      "group relative p-8 border border-border/50",
-      "bg-gradient-to-br from-card to-card/80",
-      "backdrop-blur-sm overflow-hidden",
-      "transition-all duration-500 ease-out",
-      "hover:border-bulb-glow/30",
-      className
-    )}>
-      {/* Hover glow effect */}
-      <div className="absolute inset-0 bg-gradient-to-br from-tech-blue/5 to-tech-purple/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      
-      {/* Corner accent */}
-      <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-bulb-glow/10 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-all duration-500" />
-      
+    <Card
+      className={cn(
+        "group relative h-full overflow-hidden border border-border/60 p-5 sm:p-6 lg:p-8",
+        "bg-gradient-to-br from-card to-card/80 backdrop-blur-sm",
+        "transition-all duration-300 ease-out hover:-translate-y-1 hover:border-bulb-glow/40 hover:shadow-lg",
+        className,
+      )}
+    >
+      <div className="absolute inset-0 bg-gradient-to-br from-tech-blue/5 to-tech-purple/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <div className="absolute right-0 top-0 h-24 w-24 rounded-bl-full bg-gradient-to-br from-bulb-glow/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
       <div className="relative z-10">
-        <div className="mb-6 inline-flex p-4 rounded-2xl bg-gradient-to-br from-tech-blue/20 to-bulb-glow/20 border border-border/50 group-hover:scale-110 group-hover:border-bulb-glow/30 transition-all duration-300">
-          <Icon className="h-8 w-8 text-bulb-glow group-hover:animate-pulse" />
+        <div className="mb-5 inline-flex rounded-2xl border border-border/60 bg-gradient-to-br from-tech-blue/20 to-bulb-glow/20 p-3 transition-all duration-300 group-hover:scale-105 group-hover:border-bulb-glow/40 sm:p-4">
+          <Icon className="h-7 w-7 text-bulb-glow sm:h-8 sm:w-8" aria-hidden="true" />
         </div>
-        <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-gradient transition-all duration-300">{title}</h3>
-        <p className="text-muted-foreground leading-relaxed">{description}</p>
+        <h3 className="mb-3 break-words text-xl font-bold text-foreground transition-colors group-hover:text-bulb-glow">{title}</h3>
+        <p className="break-words leading-relaxed text-muted-foreground">{description}</p>
       </div>
-      
-      {/* Bottom border glow on hover */}
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-bulb-glow/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-bulb-glow/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
     </Card>
   );
 };
