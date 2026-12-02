@@ -19,6 +19,8 @@ import Collaborate from "./pages/Collaborate";
 import Chat from "./pages/Chat";
 import Search from "./pages/Search";
 import NotFound from "./pages/NotFound";
+import Pricing from "./pages/Pricing";
+import Checkout from "./pages/Checkout";
 
 const queryClient = new QueryClient();
 
@@ -55,6 +57,8 @@ const AnimatedRoutes = () => {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/search" element={<Search />} />
+        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/checkout" element={<Checkout />} />
         <Route path="/project/:projectId" element={<Project />} />
         <Route path="/project/:projectId/collaborate" element={<Collaborate />} />
         <Route path="/workspace/:projectId" element={<Workspace />} />

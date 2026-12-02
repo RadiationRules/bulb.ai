@@ -17,6 +17,7 @@ import {
   Brain,
   MessageCircle,
   Search,
+  Crown,
 } from "lucide-react";
 
 export const Navigation = () => {
@@ -102,6 +103,10 @@ export const Navigation = () => {
               <Search className="h-4 w-4" aria-hidden="true" />
               <span>Community</span>
             </Link>
+            <Link to="/pricing" className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-yellow-300 hover:bg-yellow-500/10">
+              <Crown className="h-4 w-4" aria-hidden="true" />
+              <span>Pricing</span>
+            </Link>
             <Button size="sm" onClick={handleOpenChat} className="tech-gradient hover:opacity-90 transition-opacity">
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               AI Chat
@@ -168,6 +173,10 @@ export const Navigation = () => {
               <Link to="/search" className={`${featureLinkClass} flex w-full`}>
                 <Search className="h-4 w-4" aria-hidden="true" />
                 Community Search
+              </Link>
+              <Link to="/pricing" className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-yellow-300 hover:bg-yellow-500/10">
+                <Crown className="h-4 w-4" aria-hidden="true" />
+                Pricing
               </Link>
               <Button variant="ghost" onClick={handleOpenChat} className="min-h-11 w-full justify-start text-muted-foreground hover:text-foreground">
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />

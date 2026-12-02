@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+const safeRedirect = () => {
+  const r = new URLSearchParams(window.location.search).get('redirect');
+  return r && r.startsWith('/') && !r.startsWith('//') ? r : null;
+};
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -42,7 +47,7 @@ export default function Auth() {
 
   useEffect(() => {
     if (user) {
-      navigate('/');
+      navigate(safeRedirect() ?? '/');
     }
   }, [user, navigate]);
 
@@ -51,7 +56,7 @@ export default function Auth() {
     setError('');
     setNotice('');
     try {
-      sessionStorage.setItem('bulbai_post_auth_redirect', '/dashboard');
+      sessionStorage.setItem('bulbai_post_auth_redirect', safeRedirect() ?? '/dashboard');
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -79,7 +84,7 @@ export default function Auth() {
       if (error) {
         setError(error.message);
       } else {
-        navigate('/dashboard', { replace: true });
+        navigate(safeRedirect() ?? '/dashboard', { replace: true });
       }
     } catch (err) {
       if (err instanceof z.ZodError) {
