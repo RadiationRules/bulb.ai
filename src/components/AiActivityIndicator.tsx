@@ -10,6 +10,36 @@ const stages: { key: AiStage; icon: typeof Eye; label: string; color: string; gl
   { key: 'coding', icon: Code2, label: 'Coding', color: 'text-emerald-400', glow: 'shadow-emerald-500/20' },
 ];
 
+const NARRATION: Record<string, string[]> = {
+  reading: ['Reading your request…', 'Looking through your files…', 'Picking out what needs to change…'],
+  thinking: ['Planning the layout…', 'Choosing the structure and sections…', 'Working out styles and colors…', 'Lining up the code changes…'],
+  coding: ['Writing the code…', 'Polishing the details…'],
+};
+
+const describeFile = (file: string) => {
+  const f = file.toLowerCase();
+  if (f.endsWith('.html')) return `Building the page sections in ${file}…`;
+  if (f.endsWith('.css')) return `Styling the page in ${file}…`;
+  if (f.endsWith('.js') || f.endsWith('.ts') || f.endsWith('.tsx') || f.endsWith('.jsx')) return `Adding interactions in ${file}…`;
+  return `Writing ${file}…`;
+};
+
+const useNarration = (stage: AiStage, currentFile?: string | null) => {
+  const [log, setLog] = useState<string[]>([]);
+  useEffect(() => {
+    if (stage === 'idle') { setLog([]); return; }
+    if (stage === 'done') { setLog(l => (l[l.length - 1] === 'All changes ready ✓' ? l : [...l, 'All changes ready ✓'])); return; }
+    const push = (line: string) => setLog(l => (l[l.length - 1] === line ? l : [...l, line].slice(-6)));
+    if (stage === 'coding' && currentFile) { push(describeFile(currentFile)); return; }
+    const lines = NARRATION[stage] || [];
+    let i = 0;
+    if (lines[0]) push(lines[0]);
+    const t = setInterval(() => { i += 1; if (i < lines.length) push(lines[i]); else clearInterval(t); }, 900);
+    return () => clearInterval(t);
+  }, [stage, currentFile]);
+  return log;
+};
+
 interface AiActivityIndicatorProps {
   stage: AiStage;
   detail: string;
@@ -21,6 +51,8 @@ interface AiActivityIndicatorProps {
 export const AiActivityIndicator = ({ stage, detail, currentFile, tokenSpeed, className }: AiActivityIndicatorProps) => {
   const [collapsed, setCollapsed] = useState(false);
   const [userToggled, setUserToggled] = useState(false);
+  const narration = useNarration(stage, currentFile);
+  const latestLine = narration[narration.length - 1];
 
   // Auto-collapse when AI starts coding (streaming text)
   useEffect(() => {
@@ -67,9 +99,9 @@ export const AiActivityIndicator = ({ stage, detail, currentFile, tokenSpeed, cl
         <span className={cn("text-[11px] font-semibold", activeStage?.color)}>
           {activeStage?.label}
         </span>
-        {currentFile && stage === 'coding' && (
-          <span className="text-[10px] font-mono text-muted-foreground truncate max-w-[120px]">
-            {currentFile}
+        {latestLine && (
+          <span className="text-[11px] text-muted-foreground truncate max-w-[200px]" aria-live="polite">
+            {latestLine}
           </span>
         )}
         {tokenSpeed != null && tokenSpeed > 0 && (
@@ -167,6 +199,20 @@ export const AiActivityIndicator = ({ stage, detail, currentFile, tokenSpeed, cl
               </div>
             )}
           </div>
+        )}
+
+        {narration.length > 0 && (
+          <ol className="mb-1.5 space-y-0.5" aria-live="polite">
+            {narration.map((line, i) => {
+              const current = i === narration.length - 1 && !isDone;
+              return (
+                <li key={`${i}-${line}`} className={cn("flex items-center gap-1.5 text-xs animate-fade-in", current ? 'text-foreground' : 'text-muted-foreground')}>
+                  {current ? <Loader2 className="w-3 h-3 animate-spin text-primary shrink-0" /> : <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />}
+                  <span className="truncate">{line}</span>
+                </li>
+              );
+            })}
+          </ol>
         )}
 
         {/* Detail text with typing cursor */}
