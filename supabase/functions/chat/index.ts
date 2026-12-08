@@ -61,31 +61,27 @@ serve(async (req) => {
         const { data: { user } } = await supabase.auth.getUser(token);
 
         if (user) {
-          const { data: creditData } = await supabase.rpc('get_my_credit_summary');
+          // Run credit lookup and profile lookup together to cut wait time.
+          const [{ data: creditData }, { data: profile }] = await Promise.all([
+            supabase.rpc('get_my_credit_summary'),
+            supabase.from('profiles').select('id').eq('user_id', user.id).single(),
+          ]);
 
           if (creditData) {
             const totalAvailable = (creditData as any).total_available ?? 0;
             if (totalAvailable <= 0) {
-              // Empty: free tier model
               modelToUse = FREE_MODEL;
               tier = 'free';
               isPremium = false;
             } else if (totalAvailable <= 10 && tier === 'heavy') {
-              // Low credits: don't burn them on the heavy model
               modelToUse = FAST_MODEL;
               tier = 'fast';
             }
           }
 
-          // Get profile ID for usage logging
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
           if (profile) {
-            await supabase.from('ai_usage_events').insert({
+            // Log usage without blocking the reply.
+            void supabase.from('ai_usage_events').insert({
               user_id: profile.id,
               model_tier: tier === 'heavy' ? 'premium' : tier,
               request_kind: 'chat',

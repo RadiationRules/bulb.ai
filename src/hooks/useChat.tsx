@@ -93,10 +93,11 @@ const typeNextFrame = (key: string) => {
       return;
     }
     const backlog = session.targetContent.length - session.visibleContent.length;
-    const step = Math.max(1, Math.min(120, Math.ceil(backlog / 20)));
+    // Ease through the backlog: small steady steps, faster when far behind.
+    const step = Math.max(2, Math.min(160, Math.ceil(backlog / 12)));
     session.visibleContent = session.targetContent.slice(0, session.visibleContent.length + step);
     updateAssistantMessage(key, session.visibleContent);
-    session.typingTimer = setTimeout(() => typeNextFrame(key), 16);
+    session.typingTimer = setTimeout(() => typeNextFrame(key), 12);
     return;
   }
   session.typingTimer = null;
